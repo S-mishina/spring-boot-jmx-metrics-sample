@@ -18,6 +18,8 @@
 
 	<properties>
 		<java.version>11</java.version>
+		<!-- Datadog の Java トレーサー。Renovate が Maven Central の版に追従する -->
+		<dd-java-agent.version>1.69.1</dd-java-agent.version>
 	</properties>
 
 	<dependencies>
@@ -43,6 +45,14 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- -javaagent で読み込むトレーサー。アプリのコードからは使わないため、app.jar には入れず（spring-boot-maven-plugin の excludes）、
+		     下の maven-dependency-plugin で target/dd-java-agent.jar として取り出す -->
+		<dependency>
+			<groupId>com.datadoghq</groupId>
+			<artifactId>dd-java-agent</artifactId>
+			<version>${dd-java-agent.version}</version>
+			<scope>provided</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -51,6 +61,35 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<configuration>
+					<!-- spring-boot-maven-plugin は provided の依存も app.jar に入れるため、トレーサーを明示して除く -->
+					<excludes>
+						<exclude>
+							<groupId>com.datadoghq</groupId>
+							<artifactId>dd-java-agent</artifactId>
+						</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+			<!-- 版を含まないファイル名にして、Dockerfile や起動コマンドを版の更新のたびに変えずに済むようにする -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>copy-dd-java-agent</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-dependencies</goal>
+						</goals>
+						<configuration>
+							<includeGroupIds>com.datadoghq</includeGroupIds>
+							<includeArtifactIds>dd-java-agent</includeArtifactIds>
+							<outputDirectory>${project.build.directory}</outputDirectory>
+							<stripVersion>true</stripVersion>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
