@@ -19,7 +19,7 @@
 	<properties>
 		<java.version>11</java.version>
 		<!-- Datadog の Java トレーサー。Renovate が Maven Central の版に追従する -->
-		<dd-java-agent.version>1.69.1</dd-java-agent.version>
+		<dd-java-agent.version>1.70.0</dd-java-agent.version>
 	</properties>
 
 	<dependencies>
